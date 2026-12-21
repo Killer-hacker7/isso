@@ -92,7 +92,7 @@ class SMTP(object):
 
     # Add List-Unsubscribe email header
     def create_headers(self, parent_comment, recipient):
-        uri = self.public_endpoint + "/id/%i" % parent_comment["id"]
+        uri = f"{self.public_endpoint}/id/{parent_comment['id']}"
         key = self.isso.sign(("unsubscribe", recipient))
         return (("List-Unsubscribe", uri + "/unsubscribe/" + quote(recipient) + "/" + key),)
 
@@ -101,7 +101,7 @@ class SMTP(object):
 
         author = comment["author"] or "Anonymous"
         if admin and comment["email"]:
-            author += " <%s>" % comment["email"]
+            author += f" <{comment['email']}>"
 
         rv.write(author + " wrote:\n")
         rv.write("\n")
@@ -110,28 +110,28 @@ class SMTP(object):
 
         if admin:
             if comment["website"]:
-                rv.write("User's URL: %s\n" % comment["website"])
+                rv.write(f"User's URL: {comment['website']}\n")
 
-            rv.write("IP address: %s\n" % comment["remote_addr"])
+            rv.write(f"IP address: {comment['remote_addr']}\n")
 
-        rv.write("Link to comment: %s\n" % (local("origin") + thread["uri"] + "#isso-%i" % comment["id"]))
+        rv.write(f"Link to comment: {local('origin')}{thread['uri']}#isso-{comment['id']}\n")
         rv.write("\n")
         rv.write("---\n")
 
         if admin:
-            uri = self.public_endpoint + "/id/%i" % comment["id"]
+            uri = f"{self.public_endpoint}/id/{comment['id']}"
             key = self.isso.sign(comment["id"])
 
-            rv.write("Delete comment: %s\n" % create_comment_action_url(uri, "delete", key))
+            rv.write(f"Delete comment: {create_comment_action_url(uri, 'delete', key)}\n")
 
             if comment["mode"] == 2:
-                rv.write("Activate comment: %s\n" % create_comment_action_url(uri, "activate", key))
+                rv.write(f"Activate comment: {create_comment_action_url(uri, 'activate', key)}\n")
 
         else:
-            uri = self.public_endpoint + "/id/%i" % parent_comment["id"]
+            uri = f"{self.public_endpoint}/id/{parent_comment['id']}"
             key = self.isso.sign(("unsubscribe", recipient))
 
-            rv.write("Unsubscribe from this conversation: %s\n" % (uri + "/unsubscribe/" + quote(recipient) + "/" + key))
+            rv.write(f"Unsubscribe from this conversation: {uri + '/unsubscribe/' + quote(recipient) + '/' + key}\n")
 
         rv.seek(0)
         return rv.read()
@@ -141,7 +141,7 @@ class SMTP(object):
             body = self.format(thread, comment, None, admin=True)
             subject = "New comment posted"
             if thread["title"]:
-                subject = "%s on %s" % (subject, thread["title"])
+                subject = f"{subject} on {thread['title']}"
             self.sendmail(subject, body, thread, comment, None)
 
         if comment["mode"] == 1:
@@ -168,7 +168,7 @@ class SMTP(object):
                 ):
                     body = self.format(thread, comment, parent_comment, email, admin=False)
                     headers = self.create_headers(parent_comment, email)
-                    subject = "Re: New comment posted on %s" % thread["title"]
+                    subject = f"Re: New comment posted on {thread['title']}"
                     self.sendmail(subject, body, thread, comment, to=email, headers=headers)
                     notified.append(email)
 
@@ -257,7 +257,7 @@ class Webhook(object):
                 with urlopen(request, timeout=self.timeout):
                     pass
             except (RuntimeError, ValueError, KeyError, IndexError, TypeError, AttributeError, OSError):
-                logger.exception("unable to deliver comment webhook to %s", url)
+                logger.exception(f"unable to deliver comment webhook to {url}")
 
 
 class Stdout(object):
@@ -273,25 +273,25 @@ class Stdout(object):
         yield "comments.activate", self._activate_comment
 
     def _new_thread(self, thread):
-        logger.info("new thread %(id)s: %(title)s" % thread)
+        logger.info(f"new thread {thread['id']}: {thread['title']}")
 
     def _new_comment(self, thread, comment):
         logger.info("comment created: %s", json.dumps(comment))
-        logger.info("Link to comment: %s" % (local("origin") + thread["uri"] + "#isso-%i" % comment["id"]))
+        logger.info(f"Link to comment: {local('origin')}{thread['uri']}#isso-{comment['id']}")
 
-        uri = self.public_endpoint + "/id/%i" % comment["id"]
+        uri = f"{self.public_endpoint}/id/{comment['id']}"
         key = self.isso.sign(comment["id"])
 
-        logger.info("Delete comment: %s" % create_comment_action_url(uri, "delete", key))
+        logger.info(f"Delete comment: {create_comment_action_url(uri, 'delete', key)}")
 
         if comment["mode"] == 2:
-            logger.info("Activate comment: %s" % create_comment_action_url(uri, "activate", key))
+            logger.info(f"Activate comment: {create_comment_action_url(uri, 'activate', key)}")
 
     def _edit_comment(self, comment):
-        logger.info("comment %i edited: %s", comment["id"], json.dumps(comment))
+        logger.info(f"comment {comment['id']} edited: {json.dumps(comment)}")
 
     def _delete_comment(self, id):
-        logger.info("comment %i deleted", id)
+        logger.info(f"comment {id} deleted")
 
     def _activate_comment(self, thread, comment):
-        logger.info("comment %(id)s activated" % thread)
+        logger.info(f"comment {thread['id']} activated")
