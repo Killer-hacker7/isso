@@ -38,7 +38,7 @@ class SQLite3:
         self.guard = Guard(self)
 
         if rv is None:
-            self.execute("PRAGMA user_version = %i" % SQLite3.MAX_VERSION)
+            self.execute(f"PRAGMA user_version = {SQLite3.MAX_VERSION}")
         else:
             self.migrate(to=SQLite3.MAX_VERSION)
 
