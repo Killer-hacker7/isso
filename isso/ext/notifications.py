@@ -256,7 +256,7 @@ class Webhook(object):
             try:
                 with urlopen(request, timeout=self.timeout):
                     pass
-            except Exception:
+            except (RuntimeError, ValueError, KeyError, IndexError, TypeError, AttributeError, OSError):
                 logger.exception("unable to deliver comment webhook to %s", url)
 
 

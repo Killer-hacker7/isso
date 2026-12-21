@@ -151,7 +151,7 @@ class Isso(object):
                 response = handler(request.environ, request, **values)
             except HTTPException as e:
                 return error_handler(request.environ, request, e)
-            except Exception:
+            except (RuntimeError, ValueError, KeyError, IndexError, TypeError, AttributeError, OSError):
                 logger.exception("%s %s", request.method, request.environ["PATH_INFO"])
                 return error_handler(request.environ, request, InternalServerError())
             else:
