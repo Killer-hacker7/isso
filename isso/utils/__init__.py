@@ -72,7 +72,7 @@ class Bloomfilter:
 
     >>> bf = Bloomfilter()
     >>> for i in range(256):
-    ...     bf.add("1.2.%i.4" % i)
+    ...     bf.add(f"1.2.{i}.4")
     ...
     >>> len(bf)
     256
