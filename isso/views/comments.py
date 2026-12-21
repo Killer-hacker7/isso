@@ -487,7 +487,7 @@ class API(object):
 
         resp = JSON(rv, 202 if rv["mode"] == 2 else 201)
         resp.headers.add("Set-Cookie", cookie(str(rv["id"])))
-        resp.headers.add("X-Set-Cookie", cookie("isso-%i" % rv["id"]))
+        resp.headers.add("X-Set-Cookie", cookie(f"isso-{rv['id']}"))
         return resp
 
     def _remote_addr(self, request):
@@ -652,7 +652,7 @@ class API(object):
 
         resp = JSON(rv, 200)
         resp.headers.add("Set-Cookie", cookie(str(rv["id"])))
-        resp.headers.add("X-Set-Cookie", cookie("isso-%i" % rv["id"]))
+        resp.headers.add("X-Set-Cookie", cookie(f"isso-{rv['id']}"))
         return resp
 
     """
