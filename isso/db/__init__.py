@@ -108,8 +108,8 @@ class SQLite3:
                     )
                 except sqlite3.Error as e:
                     con.execute("ROLLBACK")
-                    logger.error("Migrating DB version 1 to 2 failed: %s", e)
-                    raise RuntimeError("Migrating DB version 1 to 2 failed: %s" % e)
+                    logger.error(f"Migrating DB version 1 to 2 failed: {e}")
+                    raise RuntimeError(f"Migrating DB version 1 to 2 failed: {e}")
 
         # limit max. nesting level to 1
         if self.version == 2:
@@ -145,7 +145,7 @@ class SQLite3:
                 except sqlite3.Error as e:
                     con.execute("ROLLBACK")
                     logger.error("Migrating DB version 2 to 3 failed: %s", e)
-                    raise RuntimeError("Migrating DB version 2 to 3 failed: %s" % e)
+                    raise RuntimeError(f"Migrating DB version 2 to 3 failed: {e}")
 
         # add notification field to comments (moved from Comments class to migration)
         if self.version == 3:
@@ -185,7 +185,7 @@ class SQLite3:
                 except sqlite3.Error as e:
                     con.execute("ROLLBACK")
                     logger.error("Migrating DB version 4 to 5 failed: %s", e)
-                    raise RuntimeError("Migrating DB version 4 to 5 failed: %s" % e)
+                    raise RuntimeError(f"Migrating DB version 4 to 5 failed: {e}")
 
     def migrate_to_version_4(self, con):
         # check if "notification" column exists in "comments" table
@@ -204,4 +204,4 @@ class SQLite3:
         except sqlite3.Error as e:
             con.execute("ROLLBACK")
             logger.error("Migrating DB version 3 to 4 failed: %s", e)
-            raise RuntimeError("Migrating DB version 3 to 4 failed: %s" % e)
+            raise RuntimeError(f"Migrating DB version 3 to 4 failed: {e}")
