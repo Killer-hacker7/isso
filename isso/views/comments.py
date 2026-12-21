@@ -284,7 +284,7 @@ class API(object):
 
         for key in ("text", "author", "website", "email"):
             if not isinstance(comment.get(key), (str, type(None))):
-                return False, "%s must be a string or null" % key
+                return False, f"{key} must be a string or null"
 
         for key, value in comment.items():
             if value and len(str(value)) > 65535:
