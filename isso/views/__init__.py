@@ -32,12 +32,12 @@ class requires:
     def __call__(self, func):
         def dec(cls, env, req, *args, **kwargs):
             if self.param not in req.args:
-                raise BadRequest("missing %s query" % self.param)
+                raise BadRequest(f"missing {self.param} query")
 
             try:
                 kwargs[self.param] = self.type(req.args[self.param])
             except TypeError:
-                raise BadRequest("invalid type for %s, expected %s" % (self.param, self.type))
+                raise BadRequest(f"invalid type for {self.param}, expected {self.type}")
 
             return func(cls, env, req, *args, **kwargs)
 
