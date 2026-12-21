@@ -63,7 +63,7 @@ class Guard:
             ).fetchall()
 
             if len(rv) >= self.conf.getint("direct-reply"):
-                return False, "direct-reply", "%i direct responses to %s" % (len(rv), uri)
+                return False, "direct-reply", f"{len(rv)} direct responses to {uri}"
 
         # block replies to self unless :param:`reply-to-self` is enabled
         elif self.conf.getboolean("reply-to-self") is False:
