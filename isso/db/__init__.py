@@ -88,7 +88,7 @@ class SQLite3:
                 except sqlite3.Error as e:
                     con.execute("ROLLBACK")
                     logger.error("Migrating DB version 0 to 1 failed: %s", e)
-                    raise RuntimeError("Migrating DB version 0 to 1 failed: %s" % e)
+                    raise RuntimeError(f"Migrating DB version 0 to 1 failed: {e}")
 
         # move [general] session-key to database
         if self.version == 1:
